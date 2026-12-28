@@ -167,7 +167,12 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) { startTrip(); lastWeather = 0 }
     }
-    private fun startTrip() { startForegroundService(Intent(this, TripService::class.java)) }
+    private fun startTrip() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            startForegroundService(Intent(this, TripService::class.java))
+        }
+    }
 
     private fun row() = LinearLayout(this)
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -233,10 +238,28 @@ class MainActivity : Activity() {
             .setNegativeButton("Close", null).show()
     }
 
-    private fun records() = JSONArray(prefs.getString("service", "[]"))
+    private fun records(): JSONArray {
+        val jsonStr = prefs.getString("service", "[]") ?: "[]"
+        return try {
+            JSONArray(jsonStr)
+        } catch (e: Exception) {
+            if (!prefs.contains("service_backup")) {
+                prefs.edit().putString("service_backup", jsonStr).apply()
+            }
+            runOnUiThread {
+                AlertDialog.Builder(this)
+                    .setTitle("Service History Corrupted")
+                    .setMessage("Stored service history data is corrupted. New saves and edits are blocked until resolved.")
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
+            JSONArray()
+        }
+    }
     private fun odometer() = prefs.getFloat("odo", 0f) + km("total") - prefs.getFloat("odoAt", 0f)
     private fun due(): List<String> {
         val all = records()
+        if (prefs.contains("service_backup")) return emptyList()
         val latest = (0 until all.length()).map { all.getJSONObject(it) }.associateBy { it.getString("type") }
         val soon = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(System.currentTimeMillis() + 15L * 86400000))
         return latest.values.filter {
@@ -246,26 +269,51 @@ class MainActivity : Activity() {
         }.map { it.getString("type") }
     }
     private fun serviceMenu() = list("Service", listOf("Add record", "History")) { i ->
+        if (prefs.contains("service_backup")) {
+            Toast.makeText(this, "Service history data is corrupted. Please resolve corruption first.", Toast.LENGTH_SHORT).show()
+            return@list
+        }
         if (i == 0) {
             val types = listOf("Oil change", "Filters", "Wheel alignment", "Spare replaced", "PUC", "Insurance", "Other")
             list("What was done?", types) { addRecord(types[it]) }
         } else history()
     }
-    private fun addRecord(type: String) = form(type, listOf("Date (yyyy-mm-dd)" to now("yyyy-MM-dd"), "Odometer km" to "",
-        "Cost ₹" to "", "Notes or part name" to "", "Next due km (optional)" to "", "Next due date yyyy-mm-dd (optional)" to "")) { v ->
-        val o = JSONObject().put("type", type)
-        listOf("date", "km", "cost", "notes", "nextKm", "nextDate").forEachIndexed { i, k -> o.put(k, v[i]) }
-        val e = prefs.edit().putString("service", records().put(o).toString())
-        v[1].toFloatOrNull()?.let { if (it >= odometer()) e.putFloat("odo", it).putFloat("odoAt", km("total")) }
-        e.apply()
+    private fun addRecord(type: String) {
+        if (prefs.contains("service_backup")) {
+            Toast.makeText(this, "Service history data is corrupted. Saving is blocked.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        form(type, listOf("Date (yyyy-mm-dd)" to now("yyyy-MM-dd"), "Odometer km" to "",
+            "Cost ₹" to "", "Notes or part name" to "", "Next due km (optional)" to "", "Next due date yyyy-mm-dd (optional)" to "")) { v ->
+            if (prefs.contains("service_backup")) return@form
+            val all = records()
+            if (prefs.contains("service_backup")) return@form
+            val o = JSONObject().put("type", type)
+            listOf("date", "km", "cost", "notes", "nextKm", "nextDate").forEachIndexed { index, keyName -> o.put(keyName, v[index]) }
+            val e = prefs.edit().putString("service", all.put(o).toString())
+            v[1].toFloatOrNull()?.let { if (it >= odometer()) e.putFloat("odo", it).putFloat("odoAt", km("total")) }
+            e.apply()
+        }
     }
     private fun history() {
+        if (prefs.contains("service_backup")) {
+            Toast.makeText(this, "Service history data is corrupted. Please resolve corruption first.", Toast.LENGTH_SHORT).show()
+            return
+        }
         val all = records()
+        if (prefs.contains("service_backup")) return
         val rows = (all.length() - 1 downTo 0).map { val o = all.getJSONObject(it)
             "${o.getString("date")}  ${o.getString("type")}\n${o.optString("km")} km, ₹${o.optString("cost")}  ${o.optString("notes")}" }
         list("History (tap to delete)", rows) { i ->
+            if (prefs.contains("service_backup")) return@list
             AlertDialog.Builder(this).setMessage("Delete this record?\n" + rows[i])
-                .setPositiveButton("Delete") { _, _ -> all.remove(all.length() - 1 - i); prefs.edit().putString("service", all.toString()).apply() }
+                .setPositiveButton("Delete") { _, _ ->
+                    val cur = records()
+                    if (!prefs.contains("service_backup")) {
+                        cur.remove(cur.length() - 1 - i)
+                        prefs.edit().putString("service", cur.toString()).apply()
+                    }
+                }
                 .setNegativeButton("Keep", null).show()
         }
     }

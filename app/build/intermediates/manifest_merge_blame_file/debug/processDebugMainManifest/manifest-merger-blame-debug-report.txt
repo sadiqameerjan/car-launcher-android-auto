@@ -50,62 +50,61 @@
 29        android:extractNativeLibs="false"
 30        android:label="Car Launcher"
 30-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:10:18-46
-31        android:testOnly="true"
-32        android:theme="@android:style/Theme.DeviceDefault.NoActionBar" >
-32-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:10:47-109
-33        <activity
-33-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:9-18:20
-34            android:name="com.example.carlauncher.MainActivity"
-34-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:19-47
-35            android:exported="true"
-35-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:48-71
-36            android:launchMode="singleTask"
-36-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:72-103
-37            android:screenOrientation="landscape" >
-37-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:104-141
-38            <intent-filter>
-38-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:12:13-17:29
-39                <action android:name="android.intent.action.MAIN" />
-39-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:22-73
-39-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:30-71
-40
-41                <category android:name="android.intent.category.HOME" />
-41-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:14:17-72
-41-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:14:27-70
-42                <category android:name="android.intent.category.DEFAULT" />
-42-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:15:17-75
-42-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:15:27-73
-43                <category android:name="android.intent.category.LAUNCHER" />
-43-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:73-132
-43-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:83-130
-44            </intent-filter>
-45        </activity>
-46
-47        <service
-47-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:9-113
-48            android:name="com.example.carlauncher.TripService"
-48-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:18-45
-49            android:exported="false"
-49-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:87-111
-50            android:foregroundServiceType="location" />
-50-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:46-86
-51        <service
-51-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:9-22:19
-52            android:name="com.example.carlauncher.MediaListener"
-52-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:18-47
-53            android:exported="true"
-53-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:48-71
-54            android:label="Car Launcher song names"
-54-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:72-111
-55            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
-55-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:112-186
-56            <intent-filter>
-56-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:13-125
-57                <action android:name="android.service.notification.NotificationListenerService" />
-57-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:28-109
-57-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:36-107
-58            </intent-filter>
-59        </service>
-60    </application>
-61
-62</manifest>
+31        android:theme="@android:style/Theme.DeviceDefault.NoActionBar" >
+31-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:10:47-109
+32        <activity
+32-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:9-18:20
+33            android:name="com.example.carlauncher.MainActivity"
+33-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:19-47
+34            android:exported="true"
+34-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:48-71
+35            android:launchMode="singleTask"
+35-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:72-103
+36            android:screenOrientation="landscape" >
+36-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:11:104-141
+37            <intent-filter>
+37-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:12:13-17:29
+38                <action android:name="android.intent.action.MAIN" />
+38-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:22-73
+38-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:30-71
+39
+40                <category android:name="android.intent.category.HOME" />
+40-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:14:17-72
+40-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:14:27-70
+41                <category android:name="android.intent.category.DEFAULT" />
+41-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:15:17-75
+41-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:15:27-73
+42                <category android:name="android.intent.category.LAUNCHER" />
+42-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:73-132
+42-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:9:83-130
+43            </intent-filter>
+44        </activity>
+45
+46        <service
+46-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:9-113
+47            android:name="com.example.carlauncher.TripService"
+47-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:18-45
+48            android:exported="false"
+48-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:87-111
+49            android:foregroundServiceType="location" />
+49-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:19:46-86
+50        <service
+50-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:9-22:19
+51            android:name="com.example.carlauncher.MediaListener"
+51-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:18-47
+52            android:exported="true"
+52-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:48-71
+53            android:label="Car Launcher song names"
+53-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:72-111
+54            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" >
+54-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:20:112-186
+55            <intent-filter>
+55-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:13-125
+56                <action android:name="android.service.notification.NotificationListenerService" />
+56-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:28-109
+56-->C:\Users\sadiq\Downloads\CarLauncher (1)\CarLauncher\app\src\main\AndroidManifest.xml:21:36-107
+57            </intent-filter>
+58        </service>
+59    </application>
+60
+61</manifest>
