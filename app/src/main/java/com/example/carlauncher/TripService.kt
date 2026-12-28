@@ -2,6 +2,7 @@ package com.example.carlauncher
 
 import android.app.*
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.*
 import android.os.Bundle
 import android.os.IBinder
@@ -12,6 +13,13 @@ class TripService : Service(), LocationListener {
 
     override fun onCreate() {
         super.onCreate()
+        val hasPermission = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (!hasPermission) {
+            stopSelf()
+            return
+        }
+
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel("trip", "Trip", NotificationManager.IMPORTANCE_LOW))
         startForeground(1, Notification.Builder(this, "trip").setContentTitle("Tracking trip")
@@ -25,6 +33,17 @@ class TripService : Service(), LocationListener {
     override fun onLocationChanged(l: Location) {
         if (l.accuracy > 30) return
         val prev = last
+        if (prev != null) {
+            val distanceMeters = prev.distanceTo(l)
+            val timeDeltaSec = (l.time - prev.time) / 1000f
+            if (timeDeltaSec > 0f) {
+                val speedMps = distanceMeters / timeDeltaSec
+                if (speedMps > 50f) {
+                    last = l
+                    return
+                }
+            }
+        }
         last = l
         if (prev == null || l.speed < 1.5f) return
         val p = getSharedPreferences("car", MODE_PRIVATE)
