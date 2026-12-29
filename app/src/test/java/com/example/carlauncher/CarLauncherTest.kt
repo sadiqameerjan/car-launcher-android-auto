@@ -34,4 +34,16 @@ class CarLauncherTest {
         assertTrue(CarLauncherLogic.isGpsJumpInvalid(60.0f, 0L))     // Zero time with large distance
         assertFalse(CarLauncherLogic.isGpsJumpInvalid(20.0f, 2000L))  // 10 m/s (valid)
     }
+
+    @Test
+    fun testGpsSpeedFilteringAndZeroClamp() {
+        // Test accuracy gate (>15m accuracy ignored)
+        val filtered1 = CarLauncherLogic.filterGpsSpeed(10f, 20f, true, 50f)
+        assertEquals(50f, filtered1, 0.001f)
+
+        // Test zero clamp (<3 km/h clamped to 0)
+        val filtered2 = CarLauncherLogic.filterGpsSpeed(0.5f, 5f, true, 10f)
+        // 0.4 * 0 + 0.6 * 10 = 6.0
+        assertEquals(6.0f, filtered2, 0.001f)
+    }
 }

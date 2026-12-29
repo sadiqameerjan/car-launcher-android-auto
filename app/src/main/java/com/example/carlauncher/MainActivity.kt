@@ -12,7 +12,6 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.*
 import android.provider.Settings
-import android.text.InputType
 import android.view.*
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -20,7 +19,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import android.net.wifi.WifiManager
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import org.json.JSONArray
 import org.json.JSONObject
@@ -37,16 +35,17 @@ class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("car", MODE_PRIVATE) }
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var trip: TextView
-    private lateinit var todo: TextView
+    private lateinit var speedometerView: SpeedometerView
     private lateinit var service: TextView
     private lateinit var song: TextView
     private lateinit var play: TextView
     private lateinit var weather: TextView
     private lateinit var muteTile: TextView
     private lateinit var wifiTile: TextView
-    private lateinit var btTile: TextView
+    private lateinit var btTileView: BluetoothTileView
     private var dark = false
     private var lastWeather = 0L
+    private var gpsSpeedManager: OfflineGpsSpeedManager? = null
 
     private val tick = object : Runnable {
         override fun run() { refresh(); handler.postDelayed(this, 2000) }
@@ -65,8 +64,6 @@ class MainActivity : Activity() {
         trip.text = "🚗 TRIP: %.1f km  (%d min)\nAvg: %.0f km/h  •  Diesel: %.1f L (₹%.0f)\nToday: %.1f km  •  Month: %.1f km  •  Total: %.1f km".format(
             d, (hours * 60).toInt(), avgSpeed, used, fuelCost,
             km("d" + now("yyyyMMdd")), km("m" + now("yyyyMM")), km("total"))
-        val open = todos().filter { it.startsWith("0|") }.map { "✓ " + it.drop(2) }
-        todo.text = if (open.isEmpty()) "📝 TRIP TO-DOS\nTap to add tasks" else "📝 TRIP TO-DOS:\n" + open.take(4).joinToString("\n")
         val due = due()
         service.text = if (due.isEmpty()) "Service history\nNothing due" else "Due: " + due.joinToString()
         val c = player()
@@ -81,7 +78,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateConnectivityState() {
-        if (!::wifiTile.isInitialized || !::btTile.isInitialized) return
+        if (!::wifiTile.isInitialized || !::btTileView.isInitialized) return
         val isWifiOn = try {
             getSystemService(WifiManager::class.java)?.isWifiEnabled == true
         } catch (e: Exception) {
@@ -97,10 +94,7 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             false
         }
-        btTile.setTextColor(Color.parseColor(if (isBtOn) "#FFFFFF" else if (dark) "#E6ECF5" else "#101828"))
-        (btTile.background as? GradientDrawable)?.setColor(
-            Color.parseColor(if (isBtOn) "#1E88E5" else if (dark) "#171D27" else "#CBD5E8")
-        )
+        btTileView.setBluetoothEnabled(isBtOn)
     }
 
     private fun updateMuteState() {
@@ -120,7 +114,8 @@ class MainActivity : Activity() {
 
         val left = column()
         trip = tile(left, "", 1.2f, 15f) { tripMenu() }
-        todo = tile(left, "", 1f, 15f) { editTodos() }
+        speedometerView = SpeedometerView(this, dark)
+        left.add(speedometerView, 1f)
 
         val middle = column()
         tile(middle, "Open Maps", 1f, 22f) { open(view("geo:0,0?q=")) }
@@ -150,8 +145,10 @@ class MainActivity : Activity() {
         tile(a, "Videos", 1f, 14f) { open(packageManager.getLaunchIntentForPackage("com.google.android.youtube")) }
         wifiTile = tile(a, "Wi-Fi", 1f, 14f) { open(Intent(Settings.ACTION_WIFI_SETTINGS)) }
         val b = row().also { right.add(it, 1f) }
-        btTile = tile(b, "Bluetooth", 1.3f, 13f) { open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }.apply { maxLines = 1 }
+        btTileView = BluetoothTileView(this, dark) { open(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+        b.addView(btTileView, LinearLayout.LayoutParams(0, -1, 1.3f).apply { setMargins(5, 5, 5, 5) })
         updateConnectivityState()
+        tile(b, "⚙", 1f, 22f) { open(Intent(Settings.ACTION_SETTINGS)) }
         tile(b, if (dark) "Light" else "Dark", 1f, 14f) { prefs.edit().putBoolean("dark", !dark).apply(); recreate() }
         tile(b, "Apps", 1f, 14f) { allApps() }
 
@@ -162,8 +159,28 @@ class MainActivity : Activity() {
         else startTrip()
     }
 
-    override fun onResume() { super.onResume(); handler.post(tick) }
-    override fun onPause() { super.onPause(); handler.removeCallbacks(tick) }
+    override fun onResume() {
+        super.onResume()
+        handler.post(tick)
+        gpsSpeedManager = OfflineGpsSpeedManager(
+            context = this,
+            onSpeedChanged = { speedKmh ->
+                runOnUiThread { speedometerView.setSpeed(speedKmh) }
+            },
+            onGpsStatusChanged = { hasFix ->
+                runOnUiThread { speedometerView.setGpsStatus(hasFix) }
+            }
+        )
+        gpsSpeedManager?.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(tick)
+        gpsSpeedManager?.stop()
+        gpsSpeedManager = null
+    }
+
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) { startTrip(); lastWeather = 0 }
     }
@@ -223,19 +240,6 @@ class MainActivity : Activity() {
             val r = it[1].toFloatOrNull()
             if (k != null && k > 0 && r != null) prefs.edit().putFloat("kmpl", k).putFloat("price", r).apply()
         }
-    }
-
-    private fun todos() = prefs.getString("todos", "")!!.split("\n").filter { it.isNotBlank() }
-    private fun saveTodos(l: List<String>) = prefs.edit().putString("todos", l.joinToString("\n")).apply()
-    private fun editTodos() {
-        val items = todos().toMutableList()
-        AlertDialog.Builder(this).setTitle("Trip to-dos")
-            .setMultiChoiceItems(items.map { it.drop(2) }.toTypedArray(), items.map { it.startsWith("1|") }.toBooleanArray()) { _, i, done ->
-                items[i] = (if (done) "1|" else "0|") + items[i].drop(2); saveTodos(items)
-            }
-            .setPositiveButton("Add") { _, _ -> form("New to-do", listOf("What to do" to "")) { if (it[0].isNotBlank()) saveTodos(items + ("0|" + it[0])) } }
-            .setNeutralButton("Clear done") { _, _ -> saveTodos(items.filter { it.startsWith("0|") }) }
-            .setNegativeButton("Close", null).show()
     }
 
     private fun records(): JSONArray {
@@ -374,10 +378,29 @@ class MainActivity : Activity() {
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
     private fun allApps() {
-        val apps = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-            .map { it.loadLabel(packageManager).toString() to it.activityInfo.packageName }.sortedBy { it.first.lowercase() }
-        AlertDialog.Builder(this).setTitle("All apps").setItems(apps.map { it.first }.toTypedArray()) { _, i ->
-            open(packageManager.getLaunchIntentForPackage(apps[i].second))
+        val pm = packageManager
+        val queryIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = pm.queryIntentActivities(queryIntent, 0)
+
+        val appsMap = mutableMapOf<String, String>()
+        for (resolve in resolved) {
+            val label = resolve.loadLabel(pm).toString()
+            val pkg = resolve.activityInfo.packageName
+            appsMap[label] = pkg
+        }
+
+        if (!appsMap.containsKey("Settings") && !appsMap.containsKey("System Settings")) {
+            appsMap["Settings"] = "com.android.settings"
+        }
+
+        val sortedApps = appsMap.entries.sortedBy { it.key.lowercase() }.toList()
+        AlertDialog.Builder(this).setTitle("All apps").setItems(sortedApps.map { it.key }.toTypedArray()) { _, i ->
+            val pkg = sortedApps[i].value
+            if (pkg == "com.android.settings") {
+                open(Intent(Settings.ACTION_SETTINGS))
+            } else {
+                open(pm.getLaunchIntentForPackage(pkg))
+            }
         }.show()
     }
     private fun loadWeather() {

@@ -24,4 +24,15 @@ object CarLauncherLogic {
         val speedMps = distanceMeters / timeDeltaSec
         return speedMps > 50f
     }
+
+    fun filterGpsSpeed(rawSpeedMps: Float, accuracy: Float, hasSpeed: Boolean, previousSpeedKmh: Float, alpha: Float = 0.4f): Float {
+        if (accuracy > 15.0f || !hasSpeed) {
+            return previousSpeedKmh
+        }
+        var speedKmh = rawSpeedMps * 3.6f
+        if (speedKmh < 3.0f) {
+            speedKmh = 0f
+        }
+        return alpha * speedKmh + (1 - alpha) * previousSpeedKmh
+    }
 }
